@@ -1,0 +1,694 @@
+<!-- DOM Manipulation -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+<script src="jquery-3.7.1.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js" ></script> -->
+<!-- MEDICAL SYSTEM -->
+<!-- ADD MEDICINE -YES  -->
+<!-- DISPLAY MEDICIONE - YES-->
+<!-- SEARCH MEDICIONE -YES -->
+<!-- PERSIST MEDICIONE -YES -->
+<!-- REMOVE MEDICIONE - YES-->
+<!-- EDIT MEDICIONE - YES -->
+<!-- SALES/Purchase MEDICIONE - PURCHASES(DO) -->
+<!-- CHECK EXISTING MEDICIONE WHEN ADDING NEW ONE-->
+<!-- EXPIRY MEDICIONE NOTIFICATION -->
+
+<style>
+
+.full-width{
+  width: 100%;
+}
+
+#app{
+  margin: auto;
+  width: 80vw;
+}
+
+
+</style>
+
+<table id="app" border="1">
+    <tr>
+        <td>
+          <h1 class="text-center">
+            CARE FARMACY
+          </h1>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <button onclick="$('#addMedicineModal').modal('show')" class="btn btn-success">Add MEDICINE</button>
+            <button onclick="resetApp()" class="btn btn-danger">RESET APP</button>
+            <button onclick="showPurchases();" class="btn btn-warning">Purchases</button>
+            <button onclick="showSales()" class="btn btn-info">Sales</button>
+
+        </td>
+    </tr>
+    <tr>
+        <td>    
+            <b>MEDICINE</b>
+            <select onchange="loadMedicine()" id="medicineDropDown">
+                <option>Select Medicine</option>
+            </select>
+        </td>
+
+        <td id="medicineDetails">
+           <div class="modal fade" id="salesModal" tabindex="-1" aria-labelledby="salesModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="salesModalLabel">Sales History</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Date</th>
+              <th>Qty</th>
+            </tr>
+          </thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+          <table id="detailTable" class="w-100" style="display: none;">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>PRICE</th>
+                <th>STOCK</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="mBox"></td>
+                <td id="mPrice"></td>
+                <td id="mStock"></td>
+                <td>
+                  <button onclick="deleteMedicine()" class="btn btn-danger">DELETE</button>
+                  <button onclick="mode = 'update'; updatetMedicine()" class="btn btn-warning">UPDATE</button>
+                  <button onclick="$('#purcahseMedicineModal').modal('show')" class="btn btn-warning">PURCHASE</button>
+                  <button onclick="$('#sellMedicineModal').modal('show')" class="btn btn-info">SELL</button>
+
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+        </td>
+    </tr>
+</table>
+
+
+<div class="modal fade" id="purchasesModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Purchase Medicine</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Stock</th>
+                <th>Expiry</th>
+              </tr>
+            </thead>
+            
+            <tbody id="purchasesTable">
+
+            </tbody>
+      
+          </table>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<div class="modal fade" id="purcahseMedicineModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Purchase Medicine</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+<form id="some">
+  <div class="mb-3">
+    <label for="exampleInputEmail1" class="form-label">Qty</label>
+    <input type="email" class="form-control" id="medicineQty" aria-describedby="emailHelp">
+    <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+  </div>
+
+</form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button onclick="purchaseMedicine()" type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="addMedicineModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Add Medicine</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+<form id="some">
+  <div class="mb-3">
+    <label for="exampleInputEmail1" class="form-label">Name</label>
+    <input type="email" class="form-control" id="medicineName" aria-describedby="emailHelp">
+    <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+  </div>
+  <div class="mb-3">
+    <label for="exampleInputPassword1" class="form-label">Price</label>
+    <input type="number" class="form-control" id="medicinePrice">
+  </div>
+
+    <div class="mb-3">
+    <label for="exampleInputPassword1" class="form-label">Stock</label>
+    <input type="number" class="form-control" id="medicineStock">
+  </div>
+ <div class="mb-3">
+    <label for="exampleInputPassword1" class="form-label">Expiry</label>
+    <input type="date" class="form-control" id="medicineExpiry">
+  </div>
+   <div class="mb-3">
+    <label for="exampleInputPassword1" class="form-label">Prescription</label>
+    <textarea class="form-control" id="medicinePrescription"></textarea>
+  </div>  
+</form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button onclick="saveButton()" type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="sellMedicineModal" tabindex="-1" aria-labelledby="sellModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="sellModalLabel">Sell Medicine</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="medicineSellQty" class="form-label">Qty</label>
+            <input type="number" class="form-control" id="medicineSellQty">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button onclick="sellMedicine()" type="button" class="btn btn-primary">Sell</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showSales(){
+  const $salesTable = $('#salesTable');
+  $salesTable.html('');
+
+  $('#salesModal').modal('show');
+
+  sales.forEach(function(item){
+    $salesTable.append(`<tr>
+                          <td>${item.name}</td>
+                          <td>${item.date}</td>
+                          <td>${item.qty}</td>
+                        </tr>`);
+  });
+}
+function sellMedicine(){
+  let medicine = medicines[medicineDropDown.selectedIndex - 1];
+  let qty = +$('#medicineSellQty').val();
+
+  if(medicine.stock < qty){
+    alert("Not enough stock!");
+    return;
+  }
+
+  let selling = {
+    id: getID(),
+    name: medicine.name,
+    date: new Date().toDateString(),
+    qty: qty
+  }
+
+  sales.push(selling);
+  medicine.stock -= qty;
+updateUI(medicine);
+  
+  $('#sellMedicineModal').modal('hide').find('form')[0].reset();
+// loadData();
+  saveData();
+}
+// class Doctor{
+    
+//     _age
+
+//     set age(newWaliValue){
+
+//       if(!isNaN(newWaliValue)){
+//         this._age = newWaliValue
+//       }
+//     }
+
+//     get age(){
+//       return this._age;
+//     }
+
+//     name
+//     contact
+//     email
+//     depart
+// }
+  
+
+// class Vechile{
+//   wheels
+
+// }
+
+// class Car extends Vechile{
+//   transmission
+// }
+
+// class SportsCar extends Car{
+
+// }
+
+// class Truck extends Vechile{
+// }
+
+// OOP
+// INHERITANCE
+// Encapsulation (data-hiding)
+
+// parent class /base /abstrtact
+
+
+// class Student extends Person{
+    
+//     rollNo
+
+//     study(){
+
+//     }
+
+//     takeLectures(){
+
+//     }
+
+//     play(){
+
+//     }
+
+//   }
+
+//   class Teacher extends Person{
+
+//     role
+
+//     prepareExam(){
+
+
+//     }
+//     giveLectures(){
+
+//     }
+
+//   }
+
+//   class Workflow{
+
+//     name
+//     customerEmails = []
+
+//     sendEmails(){
+
+//     }
+
+//     takeFollowuup(){
+
+//     }
+
+//     connectClient(){
+      
+//     }
+
+
+//   }
+
+  
+
+  class Medicine{
+    id
+    stock
+    prescription
+    name
+    price
+    expiry
+    date
+
+    digest(){
+
+    }
+  }
+
+  let m1 = new Medicine();
+  m1.name = 'panadol';
+  m1.price = 34;
+
+  let m2 = new Medicine();
+  m2.name = 'asprin'
+  m2.price = 33;
+
+init();
+
+function init(){
+
+  let d = new Date().toISOString().split('T')[0];
+  medicineExpiry.setAttribute('min', d);
+
+
+}
+
+  function showPurchases(){
+
+    const $purchasesTable =  $('#purchasesTable');
+    $purchasesTable.html('')
+
+    $('#purchasesModal').modal('show')
+
+    purchases.forEach(function(medicine){
+
+      let today = new Date();
+      // 19/6/25
+
+      let expiry = new Date(medicine.expiry);
+      // 26/6/25
+
+      let expiryHogyi = today >= expiry;
+    
+      let currentDate =  moment();
+      let expiryDate = moment(medicine.expiry);
+
+      let daysLeft = expiryDate.diff(currentDate, 'days');
+
+      $purchasesTable.append(`<tr>
+                                <td>${medicine.name}</td>
+                                <td>${medicine.date}</td>
+                                <td>${medicine.qty}</td>
+                                <td style="color:${expiryHogyi ? 'red' : ''}">${medicine.expiry}</td>
+                                <td style="color:red">${daysLeft} days left</td>
+                              </tr>
+                            `)
+
+    })
+
+  }
+
+  function resetApp(){
+
+    if(window.confirm("Are you srue you want to reset this app")){
+      localStorage.clear();
+      medicines.length = 0;
+      purchases.length = 0;
+      sales.length = 0;
+      saveData();
+      updateUI();
+      $('#detailTable').fadeOut();
+      
+    }
+
+  }
+
+  function updatetMedicine(){
+
+    $('#addMedicineModal').modal('show');
+
+    let medicine =medicines[medicineDropDown.selectedIndex - 1];
+
+     $('#medicineName').val(medicine.name);
+     $('#medicinePrice').val(medicine.price);
+     $('#medicineExpiry').val(medicine.expiry);
+     $('#medicinePrescription').val(medicine.prescription);
+    
+
+  }
+  
+  function purchaseMedicine(){
+
+    let medicine = medicines[medicineDropDown.selectedIndex-1];
+
+    let purchasing =  {
+         id:getID(),
+        name:medicine.name,
+        expiry:medicine.expiry,
+        date: new Date().toDateString(),
+        qty:+$('#medicineQty').val()
+    }
+
+    purchases.push(purchasing);
+
+
+    medicine.stock += +$('#medicineQty').val();
+
+    updateUI(medicine);
+    $('#purcahseMedicineModal').modal('hide').find('form')[0].reset();
+// loadData();
+    saveData();
+
+  }
+
+  function deleteMedicine(){
+
+    if(window.confirm("Dlete this medicine")){
+
+      medicines.splice(medicineDropDown.selectedIndex-1, 1);
+
+      updateUI();
+
+        $('#mBox').text('');
+        $('#mPrice').text('');
+        $('#mStock').text('');
+
+    $('#detailTable').fadeOut();
+
+
+
+      
+    }
+
+  }
+
+  function loadMedicine(){
+
+    let mName = medicineDropDown.value;
+    
+    let medicineFound = medicines.find(function(medicine){
+
+      if(medicine.name == mName){
+        return true;
+      }
+
+    });
+
+    $('#detailTable').fadeIn()
+
+
+    updateUI(medicineFound);
+
+
+  }
+
+    function updateUI(medicineFound){
+
+
+      if(medicineFound){
+
+        $('#mBox').text(medicineFound.name);
+        $('#mPrice').text(medicineFound.price);
+        $('#mStock').text(medicineFound.stock);
+
+
+      }else{
+      
+      
+        medicineDropDown.innerHTML = '<option>Select Medicine</option>';
+
+        medicines.forEach(function(medicine){
+          
+          $(`<option>${medicine.name}</option>`).appendTo(medicineDropDown);
+
+        })
+
+
+    }
+
+
+    }
+
+//  {
+        // name:'panadol'
+        // price:44,
+        // prescription:35
+        // expiry:3/12/25
+    // }
+// define model
+
+let purchases = [];
+let sales = [];
+
+let medicines = [
+   
+];
+
+let mode = 'create';
+
+function getID(){
+  return Math.random().toString().slice(2)
+}
+
+function saveButton(){
+
+  let newMedicine = new Medicine();
+  newMedicine.id = getID();
+  newMedicine.prescription = getID();
+  newMedicine.expiry = $('#medicineExpiry').val();
+  newMedicine.name = $('#medicineName').val();
+  newMedicine.stock = +$('#medicineStock').val();
+  newMedicine.price =  $('#medicinePrice').val();
+    
+    // let newMedicine = {
+    //      id:getID(),
+    //      stock:0,
+    //      name: $('#medicineName').val(),
+    //      price: $('#medicinePrice').val(),
+    //      expiry: $('#medicineExpiry').val(),
+    //      stock: +$('#medicineStock').val(),
+    //      prescription: $('#medicinePrescription').val(),
+    // }
+
+    if(mode == 'create'){
+
+        let purchasing =  {
+        id:getID(),
+        name:newMedicine.name,
+        date: new Date().toDateString(),
+        qty:newMedicine.stock,
+        expiry:newMedicine.expiry
+    }
+
+    purchases.push(purchasing);
+
+      medicines.push(newMedicine);
+    }else{
+      medicines[medicineDropDown.selectedIndex - 1] = newMedicine;
+      mode = 'create';
+    }
+
+    medicines.sort(function(n, p){
+
+          if(n.name > p.name){
+            return 1;
+          }else if(n.name < p.name){
+            return -1;
+          }else{
+            return 0;
+          }
+
+        })
+
+    $('#addMedicineModal').modal('hide').find('form')[0].reset();
+
+    saveData();
+
+    updateUI();
+
+
+}
+
+
+// SRP
+function saveData(){
+    localStorage.setItem('data', JSON.stringify(medicines));
+    localStorage.setItem('sales', JSON.stringify(sales));
+    localStorage.setItem('purchases', JSON.stringify(purchases));
+}
+
+loadData();
+updateUI();
+
+function loadData(){
+  medicines =  JSON.parse(localStorage.getItem('data')) || [];
+  sales =  JSON.parse(localStorage.getItem('sales')) || [];
+  purchases =  JSON.parse(localStorage.getItem('purchases')) || [];
+}
+
+
+
+// let names = [
+//   {
+//     name:'zia'
+//   },
+//   {
+//     name:'aqsa'
+//   },
+//   {
+//     name:'yahya'
+//   },
+//   {
+//     name:'amna'
+//   },
+//   {
+//     name:'farhan'
+//   },
+//   {
+//     name:'rameez'
+//   }
+// ]
+
+// let nums = [22,3,4,1,67,9];
+
+// nums.sort(function(n, p){
+//   return n - p;
+// })
+
+
+</script>
